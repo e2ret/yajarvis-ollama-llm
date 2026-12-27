@@ -1,0 +1,98 @@
+{
+  "id": "ollama-llm",
+  "name": "Ollama / llama.cpp (Локальная LLM)",
+  "version": "1.0.0",
+  "description": "Локальная LLM (Ollama, llama.cpp, vLLM) через OpenAI-совместимый API с быстрым управлением Home Assistant через Assist.",
+  "author": "e2ret",
+  "homepage": "https://github.com/e2ret/yajarvis-ollama-llm",
+  "kind": "lua",
+  "main": "main.lua",
+  "api": 1,
+  "category": "assistant",
+  "icon": "bolt",
+  "provides": ["llm", "commands"],
+  "permissions": ["network", "commands"],
+  "network_allow": ["10.0.0.0/8", "192.168.0.0/16", "172.16.0.0/12"],
+  "min_core": "0.11.0",
+  "reboot_on_update": false,
+  "settings": [
+    {
+      "key": "ollama_url",
+      "label": "URL сервера (Ollama / llama.cpp)",
+      "type": "text",
+      "default": "http://192.168.1.50:11434",
+      "hint": "IP и порт сервера (с /v1 или без), например http://192.168.1.50:11434 или http://192.168.1.50:8090",
+      "required": true
+    },
+    {
+      "key": "model",
+      "label": "Имя модели",
+      "type": "text",
+      "default": "qwen2.5:7b",
+      "hint": "Точное имя из /v1/models или ollama list",
+      "required": true
+    },
+    {
+      "key": "extra_system",
+      "label": "Доп. инструкция (опционально)",
+      "type": "textarea",
+      "default": "Отвечай кратко и живо, 1-2 предложениями, без markdown, таблиц и звёздочек — текст будет озвучен голосом.",
+      "hint": "Добавляется к системному промпту"
+    },
+    {
+      "key": "ha_url",
+      "label": "URL Home Assistant (Assist)",
+      "type": "text",
+      "default": "http://192.168.1.100:8123",
+      "hint": "Если указать токен ниже, команды умного дома будут мгновенно уходить в HA Assist без нагрузки на LLM"
+    },
+    {
+      "key": "ha_token",
+      "label": "Токен Home Assistant",
+      "type": "password",
+      "default": "",
+      "hint": "Long-Lived Access Token из HA (опционально, для управления умным домом через Assist)"
+    },
+    {
+      "key": "ha_lang",
+      "label": "Язык команд HA",
+      "type": "text",
+      "default": "ru"
+    },
+    {
+      "key": "enable_tools",
+      "label": "Передавать инструменты (tools)",
+      "type": "bool",
+      "default": false,
+      "hint": "Отключите, если промпт с инструментами не успевает обработаться локальной моделью за 20 с"
+    },
+    {
+      "key": "max_system_chars",
+      "label": "Лимит системного промпта (символов)",
+      "type": "number",
+      "default": 3000,
+      "min": 0,
+      "max": 60000,
+      "hint": "0 = не обрезать; 3000 символов ≈ 1000 токенов (быстрый ответ на локальной карте)"
+    },
+    {
+      "key": "max_history",
+      "label": "Макс. сообщений истории",
+      "type": "number",
+      "default": 4,
+      "min": 1,
+      "max": 40
+    },
+    {
+      "key": "timeout_sec",
+      "label": "Таймаут ответа, сек",
+      "type": "number",
+      "default": 18,
+      "min": 5,
+      "max": 24
+    }
+  ],
+  "actions": [
+    { "id": "test-connection", "label": "Проверить сервер и модели" }
+  ]
+}
