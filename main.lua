@@ -184,26 +184,32 @@ return {
       error("Не настроены URL или имя модели Ollama")
     end
 
-    local max_sys = tonumber(jarvis.settings.max_system_chars) or 6000
-    local max_hist = tonumber(jarvis.settings.max_history) or 6
+    local max_sys = tonumber(jarvis.settings.max_system_chars) or 2500
+    local max_hist = tonumber(jarvis.settings.max_history) or 4
     if max_hist < 1 then max_hist = 1 end
 
-    local sys_msgs = {}
+    local sys_parts = {}
+    local sys_rem = max_sys
     local chat_msgs = {}
     local extra = tostring(jarvis.settings.extra_system or "")
     if extra ~= "" then
-      table.insert(sys_msgs, { role = "system", content = extra })
+      table.insert(sys_parts, extra)
     end
 
     if type(req) == "table" and type(req.messages) == "table" then
       for _, m in ipairs(req.messages) do
         if type(m) == "table" then
-          if m.role == "system" then
+          if m.role == "system" or m.role == "developer" then
             local c = tostring(m.content or "")
             if max_sys > 0 then
-              c = utf8_trunc(c, max_sys)
+              if sys_rem > 0 then
+                c = utf8_trunc(c, sys_rem)
+                sys_rem = sys_rem - (utf8.len(c) or #c)
+                if c ~= "" then table.insert(sys_parts, c) end
+              end
+            else
+              if c ~= "" then table.insert(sys_parts, c) end
             end
-            table.insert(sys_msgs, { role = "system", content = c })
           else
             table.insert(chat_msgs, m)
           end
@@ -212,20 +218,35 @@ return {
     end
 
     local messages = {}
-    for _, m in ipairs(sys_msgs) do
-      table.insert(messages, m)
+    local total_chars = 0
+    if #sys_parts > 0 then
+      local sys_text = table.concat(sys_parts, "\n")
+      if max_sys > 0 then
+        sys_text = utf8_trunc(sys_text, max_sys)
+      end
+      total_chars = total_chars + (utf8.len(sys_text) or #sys_text)
+      table.insert(messages, { role = "system", content = sys_text })
     end
     local start_idx = 1
     if #chat_msgs > max_hist then
       start_idx = #chat_msgs - max_hist + 1
     end
     for i = start_idx, #chat_msgs do
-      table.insert(messages, chat_msgs[i])
+      local cm = chat_msgs[i]
+      local mc = tostring(cm.content or "")
+      local limit = (i < #chat_msgs) and 500 or 1500
+      if (utf8.len(mc) or #mc) > limit then
+        mc = utf8_trunc(mc, limit)
+      end
+      total_chars = total_chars + (utf8.len(mc) or #mc)
+      table.insert(messages, { role = cm.role, content = mc })
     end
+    jarvis.log("ollama-llm: msgs=" .. tostring(#messages) .. " chars=" .. tostring(total_chars))
 
     local payload = {
       model = model,
       messages = messages,
+      max_tokens = 256,
       stream = false,
     }
     local tools_list = {}

@@ -1,7 +1,7 @@
 {
   "id": "ollama-llm",
   "name": "Ollama / llama.cpp (Локальная LLM)",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Локальная LLM (Ollama, llama.cpp, vLLM) через OpenAI-совместимый API с быстрым управлением Home Assistant через Assist.",
   "author": "e2ret",
   "homepage": "https://github.com/e2ret/yajarvis-ollama-llm",
@@ -70,16 +70,16 @@
       "key": "max_system_chars",
       "label": "Лимит системного промпта (символов)",
       "type": "number",
-      "default": 3000,
+      "default": 2500,
       "min": 0,
       "max": 60000,
-      "hint": "0 = не обрезать; 3000 символов ≈ 1000 токенов (быстрый ответ на локальной карте)"
+      "hint": "0 = не обрезать; 2500 символов ≈ 1000 токенов (~2-5 сек на локальной карте)"
     },
     {
       "key": "max_history",
       "label": "Макс. сообщений истории",
       "type": "number",
-      "default": 4,
+      "default": 2,
       "min": 1,
       "max": 40
     },
